@@ -8,25 +8,47 @@ scaler = joblib.load("model/scaler.pkl")
 # Load dataset
 df = pd.read_csv("dataset/creditcard.csv")
 
-# Select the first fraud transaction
-sample = df[df["Class"] == 1].drop(columns=["Class"]).iloc[[0]]
+print("=" * 60)
+print(" FRAUD DETECTION PREDICTION SYSTEM ")
+print("=" * 60)
 
-# Scale Amount exactly like training
+print("\nChoose a transaction to test:")
+print("1. Legitimate Transaction")
+print("2. Fraudulent Transaction")
+
+choice = input("\nEnter your choice (1 or 2): ")
+
+if choice == "1":
+    sample = (
+        df[df["Class"] == 0]
+        .drop(columns=["Class"])
+        .sample(n=1, random_state=42)
+    )
+    actual = "LEGITIMATE"
+
+elif choice == "2":
+    sample = (
+        df[df["Class"] == 1]
+        .drop(columns=["Class"])
+        .sample(n=1, random_state=42)
+    )
+    actual = "FRAUD"
+
+else:
+    print("\nInvalid Choice!")
+    exit()
+
+# Scale Amount
 sample["Amount"] = scaler.transform(sample[["Amount"]])
 
-# Predict
+# Prediction
 prediction = model.predict(sample)[0]
 probability = model.predict_proba(sample)[0]
 
-print("=" * 50)
+predicted = "FRAUD" if prediction == 1 else "LEGITIMATE"
 
-print("Actual Class :", "FRAUD")
-
-if prediction == 1:
-    print("Predicted    : FRAUD")
-else:
-    print("Predicted    : LEGITIMATE")
-
-print(f"Fraud Probability : {probability[1]*100:.2f}%")
-
-print("=" * 50)
+print("\n" + "=" * 60)
+print(f"Actual Transaction : {actual}")
+print(f"Predicted          : {predicted}")
+print(f"Fraud Probability  : {probability[1] * 100:.2f}%")
+print("=" * 60)
