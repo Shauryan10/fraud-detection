@@ -1,58 +1,32 @@
-import joblib
 import pandas as pd
+import joblib
 
-# Load trained model
+# Load model and scaler
 model = joblib.load("model/fraud_model.pkl")
-
-# Load scaler
 scaler = joblib.load("model/scaler.pkl")
 
-# Example transaction
-sample = {
-   "Time" :     406.000000,
-   "V1" :        -2.312227,
-   "V2" :        1.951992,
-   "V3" :       -1.609851,
-   "V4" :        3.997906,
-   "V5" :       -0.522188,
-   "V6" :       -1.426545,
-   "V7" :       -2.537387,
-   "V8" :        1.391657,
-   "V9" :       -2.770089,
-   "V10":       -2.772272,
-   "V11":        3.202033,
-   "V12" :      -2.899907,
-   "V13" :      -0.595222,
-   "V14" :      -4.289254,
-   "V15" :       0.389724,
-   "V16" :      -1.140747,
-   "V17" :      -2.830056,
-   "V18" :      -0.016822,
-   "V19" :       0.416956,
-   "V20" :       0.126911,
-   "V21" :       0.517232,
-   "V22" :      -0.035049,
-   "V23" :      -0.465211,
-   "V24" :       0.320198,
-   "V27" :       0.261145,
-   "V28" :      -0.143276,
-   "Amount" :     0.000000 
-}
+# Load dataset
+df = pd.read_csv("dataset/creditcard.csv")
 
-df = pd.DataFrame([sample])
+# Select the first fraud transaction
+sample = df[df["Class"] == 1].drop(columns=["Class"]).iloc[[0]]
 
-df["Amount"] = scaler.transform(df[["Amount"]])
+# Scale Amount exactly like training
+sample["Amount"] = scaler.transform(sample[["Amount"]])
 
-prediction = model.predict(df)[0]
-probability = model.predict_proba(df)[0]
+# Predict
+prediction = model.predict(sample)[0]
+probability = model.predict_proba(sample)[0]
 
 print("=" * 50)
 
-if prediction == 1:
-    print("Prediction : FRAUD")
-else:
-    print("Prediction : LEGITIMATE")
+print("Actual Class :", "FRAUD")
 
-print(f"Fraud Probability : {probability[1] * 100:.2f}%")
+if prediction == 1:
+    print("Predicted    : FRAUD")
+else:
+    print("Predicted    : LEGITIMATE")
+
+print(f"Fraud Probability : {probability[1]*100:.2f}%")
 
 print("=" * 50)
