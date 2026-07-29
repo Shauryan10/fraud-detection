@@ -1,4 +1,5 @@
 import pandas as pd
+
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 
@@ -21,8 +22,16 @@ def preprocess_data(df):
     y = df["Class"]
 
     scaler = StandardScaler()
-
+    
     X["Amount"] = scaler.fit_transform(X[["Amount"]])
+    
+    import joblib 
+    import os
+    
+    os.makedirs("model", exist_ok=True)
+    joblib.dump(scaler, "model/scaler.pkl")
+
+   
 
     X_train, X_test, y_train, y_test = train_test_split(
         X,
