@@ -1,9 +1,11 @@
 from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import RandomForestClassifier
+import matplotlib.pyplot as plt
 from sklearn.metrics import (
     accuracy_score,
     precision_score,
     recall_score,
+    ConfusionMatrixDisplay,
     f1_score,
     confusion_matrix,
 )
@@ -15,20 +17,36 @@ def evaluate_model(model, X_test, y_test):
 
     y_pred = model.predict(X_test)
 
-    print("\n", "=" * 50)
+    print("\n" + "="*60)
     print(model.__class__.__name__)
-    print("=" * 50)
+    print("="*60)
 
-    print("Accuracy :", accuracy_score(y_test, y_pred))
-    print("Precision:", precision_score(y_test, y_pred))
-    print("Recall   :", recall_score(y_test, y_pred))
-    print("F1 Score :", f1_score(y_test, y_pred))
+    accuracy = accuracy_score(y_test, y_pred)
+    precision = precision_score(y_test, y_pred)
+    recall = recall_score(y_test, y_pred)
+    f1 = f1_score(y_test, y_pred)
 
-    print("\nConfusion Matrix")
-    print(confusion_matrix(y_test, y_pred))
+    print(f"Accuracy : {accuracy:.4f}")
+    print(f"Precision: {precision:.4f}")
+    print(f"Recall   : {recall:.4f}")
+    print(f"F1 Score : {f1:.4f}")
 
-    return f1_score(y_test, y_pred)
+    ConfusionMatrixDisplay.from_predictions(
+        y_test,
+        y_pred
+    )
 
+    plt.title(model.__class__.__name__)
+
+    os.makedirs("assets", exist_ok=True)
+
+    plt.savefig(
+        f"assets/{model.__class__.__name__}_confusion_matrix.png"
+    )
+
+    plt.close()
+
+    return f1
 
 def train_models(X_train, X_test, y_train, y_test):
 

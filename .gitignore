@@ -1,22 +1,16 @@
-# Virtual environments
 venv/
 .venv/
 
-# Dataset
 dataset/
 
-# Python
-__pycache__/
-*.py[cod]
-
-# Jupyter
-.ipynb_checkpoints/
-
-# Models
 model/*.pkl
 
-# macOS
-.DS_Store
+__pycache__/
 
-# VS Code
+*.pyc
+
+.ipynb_checkpoints/
+
 .vscode/
+
+.DS_Store
